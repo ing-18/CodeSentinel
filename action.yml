@@ -1,0 +1,27 @@
+name: "CodeSentinel MCP PR Reviewer"
+description: "AST call-graph context slicing & sandboxed patch verification agent for Pull Requests"
+author: "ing-18"
+
+inputs:
+  base_ref:
+    description: "Base branch reference for git diff"
+    required: false
+    default: "origin/main"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install CodeSentinel
+      shell: bash
+      run: pip install "${{ github.action_path }}"
+
+    - name: Generate PR Diff & Run AST-MCP Review
+      shell: bash
+      run: |
+        git diff "${{ inputs.base_ref }}...HEAD" > /tmp/pr_changes.diff
+        python -m codesentinel.cli review --repo . --diff-file /tmp/pr_changes.diff
